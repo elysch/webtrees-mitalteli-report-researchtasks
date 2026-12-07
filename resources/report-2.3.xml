@@ -244,6 +244,12 @@
                 <!-- THERE CAN BE MORE THAN ONE _TODO ENTRY -->
                 <RepeatTag tag="_TODO" filter5="$hideEmptyDatesFilter" filter4="_TODO CONTAINS_R NEEDLE_B64='$filter_rt_b64' NEEDLE_OP_WHOLE_WORD='$filter_rt_whole_word' NEEDLE_OP_IGNORE_CASE='$filter_rt_ignore_case' NEEDLE_OP_REMOVE_DIACRITICS='$filter_rt_remove_diacritics' HAYSTACK_WANT_R='2 CONT|2 NOTE|3 CONT' HAYSTACK_DONT_WANT_R='2 DATE|2 _WT_USER' REPEAT_W_DW_R=3 HAYSTACK_REPLACE_R='\1\2\3' HAYSTACK_REMOVE_WANT=1 HAYSTACK_INC_SHRD_NOTES_VAL=1" filter2="_TODO:DATE GTE $date1" filter3="_TODO:DATE LTE $date2">
 
+                    <!-- Separator line between the _TODO rows of the same record (the first row already has the one above the RepeatTag).
+                         It MUST stay OUTSIDE the <Cell> elements: in webtrees >= 2.3 a <Line/> written inside a <Cell> is not part of the cell,
+                         it is placed between the cells of the row, and the layout engine then fails with "A cell row contains a non-cell block."
+                         as soon as one of the cells of that row is taller than a page. -->
+                    <!-- <if condition="$todo_row_count!='0'"><Line /></if> -->
+
                     <!-- XREF (only on the first _TODO entry; see note above) -->
                     <if condition="$showXref=='on'">
                         <Cell width="35" style="text"><if condition="$todo_row_count=='0'"><var var="$id" /></if></Cell>
@@ -292,7 +298,6 @@
                         <SetVar name="usebr" value="1"/>
                         <RepeatTag tag="_TODO:NOTE">
                             <GedcomValue tag="NOTE" />
-                            <Line />
                         </RepeatTag>
                     </Cell>
 
@@ -395,6 +400,12 @@
                 <!-- THERE CAN BE MORE THAN ONE _TODO ENTRY -->
                 <RepeatTag tag="_TODO" filter5="$hideEmptyDatesFilter" filter4="_TODO CONTAINS_R NEEDLE_B64='$filter_rt_b64' NEEDLE_OP_WHOLE_WORD='$filter_rt_whole_word' NEEDLE_OP_IGNORE_CASE='$filter_rt_ignore_case' NEEDLE_OP_REMOVE_DIACRITICS='$filter_rt_remove_diacritics' HAYSTACK_WANT_R='2 CONT|2 NOTE|3 CONT' HAYSTACK_DONT_WANT_R='2 DATE|2 _WT_USER' REPEAT_W_DW_R=3 HAYSTACK_REPLACE_R='\1\2\3' HAYSTACK_REMOVE_WANT=1 HAYSTACK_INC_SHRD_NOTES_VAL=1" filter2="_TODO:DATE GTE $date1" filter3="_TODO:DATE LTE $date2">
 
+                    <!-- Separator line between the _TODO rows of the same record (the first row already has the one above the RepeatTag).
+                         It MUST stay OUTSIDE the <Cell> elements: in webtrees >= 2.3 a <Line/> written inside a <Cell> is not part of the cell,
+                         it is placed between the cells of the row, and the layout engine then fails with "A cell row contains a non-cell block."
+                         as soon as one of the cells of that row is taller than a page. -->
+                    <!-- <if condition="$todo_row_count!='0'"><Line /></if> -->
+
                     <!-- XREF (only on the first _TODO entry) -->
                     <if condition="$showXref=='on'">
                         <Cell width="35" style="text"><if condition="$todo_row_count=='0'"><var var="$id" /></if></Cell>
@@ -413,7 +424,6 @@
                         <SetVar name="usebr" value="1"/>
                         <RepeatTag tag="_TODO:NOTE">
                             <GedcomValue tag="NOTE" />
-                            <Line />
                         </RepeatTag>
                     </Cell>
     
