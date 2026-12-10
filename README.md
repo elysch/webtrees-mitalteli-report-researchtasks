@@ -15,8 +15,6 @@ Description
 ------------
 This module adds a report of Research Tasks to webtrees.
 
-It overrides some core Webtrees methods, so you can install it as any other module. It's quite ugly the need to access private properties, methods and constants from parent classes (in an object oriented software development perspective). There is no way to avoid using Reflection.
-
 Webtrees 2.2.5 introduces some breaking changes. The module got fixed for them on version 3.1.5.
 Webtrees 2.3.0 introduces some new breaking changes. The module got fixed for the development version of them on version 3.3.0.
 

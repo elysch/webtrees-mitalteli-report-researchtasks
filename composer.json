@@ -1,0 +1,38 @@
+{
+    "name": "elysch/mitalteli-report-researchtasks",
+    "description": "A webtrees custom module to add a report of Research Tasks.",
+    "license": [
+        "GPL-3.0-or-later"
+    ],
+    "keywords": [
+        "webtrees",
+        "custom module"
+    ],
+    "type": "webtrees-module",
+    "authors": [
+        {
+            "name": "Ely Schoenfeld",
+            "homepage": "https://github.com/elysch",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://github.com/elysch/webtrees-mitalteli-report-researchtasks",
+    "support": {
+        "issues": "https://github.com/elysch/webtrees-mitalteli-report-researchtasks/issues"
+    },
+    "repositories": [
+        {
+            "url": "https://github.com/elysch/webtrees-mitalteli-report-researchtasks.git",
+            "type": "git"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "conflict": {
+        "fisharebest/webtrees": "<2.0.0"
+    },
+    "config": {
+        "prepend-autoloader": false
+    }
+}
