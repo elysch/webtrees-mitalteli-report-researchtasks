@@ -22,7 +22,6 @@ use Fisharebest\Webtrees\Http\Controllers\ReportSetup as CoreReportSetupControll
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
-use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AbstractModule;
 use Fisharebest\Webtrees\Module\ModuleConfigInterface;
@@ -38,7 +37,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Localization\Translation;
 
 
 class ResearchTasksReportModule extends AbstractModule implements ModuleCustomInterface, ModuleReportInterface, ModuleGlobalInterface, ModuleConfigInterface {
@@ -48,7 +46,7 @@ class ResearchTasksReportModule extends AbstractModule implements ModuleCustomIn
     public ModuleService $module_service;
 
     public const CUSTOM_AUTHOR = 'elysch';
-    public const CUSTOM_VERSION = '3.4.7';
+    public const CUSTOM_VERSION = '3.4.8';
     public const GITHUB_REPO = 'webtrees-mitalteli-report-researchtasks';
     public const AUTHOR_WEBSITE = 'https://github.com/elysch/webtrees-mitalteli-report-researchtasks/';
     public const CUSTOM_SUPPORT_URL = self::AUTHOR_WEBSITE . 'issues';
@@ -156,7 +154,7 @@ class ResearchTasksReportModule extends AbstractModule implements ModuleCustomIn
     public function getAdminAction(?ServerRequestInterface $request = null): ResponseInterface
     {
         if (!Auth::isAdmin()) {
-            throw new HttpAccessDeniedException();
+            throw self::accessDeniedException();
         }
 
         $this->layout = 'layouts/administration';
@@ -203,7 +201,7 @@ class ResearchTasksReportModule extends AbstractModule implements ModuleCustomIn
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!Auth::isAdmin()) {
-            throw new HttpAccessDeniedException();
+            throw self::accessDeniedException();
         }
 
         $params = (array) $request->getParsedBody();
@@ -680,8 +678,16 @@ JS,
      */
     public function customTranslations(string $language): array
     {
-        $file         = $this->resourcesFolder() . 'lang' . DIRECTORY_SEPARATOR . $language . '.php';
-        $translations = file_exists($file) ? (new Translation($file))->asArray() : [];
+        $translations = [];
+
+        // The language comes from webtrees, but it is part of a file name: accept only language tags.
+        if (preg_match('/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$/', $language) === 1) {
+            $file = $this->resourcesFolder() . 'lang' . DIRECTORY_SEPARATOR . $language . '.php';
+
+            if (is_file($file)) {
+                $translations = self::loadTranslationFile($file);
+            }
+        }
 
         // The report title is the name of the module. Every place that translates it (title(), the report XML
         // files, the parameters page, the report header...) gets the sorting prefix from here, in every language
@@ -690,6 +696,62 @@ JS,
         $translations[self::REPORT_TITLE] = self::TITLE_PREFIX . (is_string($title) ? $title : self::REPORT_TITLE);
 
         return $translations;
+    }
+
+    /**
+     * Reads a translation file (a PHP file that returns an array of translations).
+     *
+     * The Translation class that webtrees uses for this changed between versions:
+     * - webtrees 2.0 - 2.2: Fisharebest\Localization\Translation, "new Translation($file)->asArray()"
+     * - webtrees 2.3:       Fisharebest\Webtrees\I18N\Translation, "Translation::fromPhpFile($file)->toArray()"
+     * The class is looked up when it is needed, so a webtrees version that does not have it is not a problem.
+     *
+     * @param string $file
+     *
+     * @return array<string,string>
+     */
+    private static function loadTranslationFile(string $file): array
+    {
+        $new_class = 'Fisharebest\\Webtrees\\I18N\\Translation';
+        $old_class = 'Fisharebest\\Localization\\Translation';
+
+        if (class_exists($new_class) && method_exists($new_class, 'fromPhpFile')) {
+            return $new_class::fromPhpFile($file)->toArray();
+        }
+
+        if (class_exists($old_class)) {
+            return (new $old_class($file))->asArray();
+        }
+
+        // Neither class is available: the language files are plain PHP files that return an array.
+        $translations = include $file;
+
+        return is_array($translations) ? $translations : [];
+    }
+
+    /**
+     * The exception that webtrees uses for "403 Forbidden" depends on the version:
+     * - webtrees 2.0:       Fisharebest\Webtrees\Exceptions\HttpAccessDeniedException
+     * - webtrees 2.1 - 2.2: Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException
+     * - webtrees 2.3:       Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException
+     *
+     * @return Throwable
+     */
+    private static function accessDeniedException(): Throwable
+    {
+        $classes = [
+            'Fisharebest\\Webtrees\\Http\\Exceptions\\HttpForbiddenException',
+            'Fisharebest\\Webtrees\\Http\\Exceptions\\HttpAccessDeniedException',
+            'Fisharebest\\Webtrees\\Exceptions\\HttpAccessDeniedException',
+        ];
+
+        foreach ($classes as $class) {
+            if (class_exists($class)) {
+                return new $class();
+            }
+        }
+
+        return new \RuntimeException('Forbidden', 403);
     }
 
     /**
