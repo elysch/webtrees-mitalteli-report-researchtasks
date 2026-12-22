@@ -406,8 +406,7 @@
                     </TextBox>
                 <TextBox bgcolor="$section_bgcolor" border="0" left ="0" width="$sectionWidth" newline="1">
                 </TextBox>
-                <Cell newline="1" style="text">
-                    <var var="I18N::translate('Show parents')" />: [<if condition="$withParents=='on'">&#x221a;</if><if condition="$withParents!='on'"> </if>]                             <br />
+                <Cell newline="1" style="text"><var var="I18N::translate('Show parents')" />: [<if condition="$withParents=='on'">&#x221a;</if><if condition="$withParents!='on'"> </if>]                             <br />
                     <var var="I18N::translate('Show XREF')" />: [<if condition="$showXref=='on'">&#x221a;</if><if condition="$showXref!='on'"> </if>]                                   <br />
                     <var var="I18N::translate('Show Filters')" />: [<if condition="$showFilters=='on'">&#x221a;</if><if condition="$showFilters!='on'"> </if>]                             <br />
                     <var var="I18N::translate('Hide records without a date')" />: [<if condition="$hideEmptyDates=='on'">&#x221a;</if><if condition="$hideEmptyDates!='on'"> </if>]           <br />
